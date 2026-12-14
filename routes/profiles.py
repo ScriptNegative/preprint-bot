@@ -4,7 +4,6 @@ from fastapi import APIRouter, HTTPException
 from typing import List
 from schemas import ProfileCreate, ProfileUpdate, ProfileResponse
 from database import get_db_pool
-from datetime import datetime
 
 router = APIRouter(prefix="/profiles", tags=["profiles"])
 
@@ -111,9 +110,7 @@ async def update_profile(profile_id: int, profile: ProfileUpdate):
     if not updates:
         raise HTTPException(status_code=400, detail="No fields to update")
 
-    updates.append(f"updated_at = ${idx}")
-    values.append(datetime.now())
-    idx += 1
+    updates.append("updated_at = NOW()")
 
     values.append(profile_id)
     query = f"""UPDATE profiles SET {', '.join(updates)}
